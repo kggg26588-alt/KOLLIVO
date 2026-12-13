@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}
+<div class="detail-layout"><article class="detail-main"><a class="back" href="/projects">← {{ t.projects }}</a><div class="eyebrow">{{ project.category|title }} · {{ project.collaboration_type }}</div><h1>{{ project.title }}</h1><p class="muted">{{ t.owner }} {{ project.owner_name }}</p><div class="detail-copy">{{ project.description }}</div>
+{% if project.budget %}<div class="budget"><strong>{{ t.budget }}:</strong> {{ project.budget }}</div>{% endif %}
+{% if user and user.id != project.owner_id %}
+  {% if own_request %}<div class="notice">{{ t.request_sent }} — {{ own_request }}</div>
+  {% else %}<form method="post" action="/projects/{{ project.id }}/join" class="panel join-form"><input type="hidden" name="csrf" value="{{ csrf }}"><label>{{ t.message }}<textarea name="message" rows="4" maxlength="1000"></textarea></label><button class="btn primary">{{ t.apply }}</button></form>{% endif %}
+{% elif not user %}<p><a href="/login">{{ t.login }}</a> {{ t.apply }}</p>{% endif %}
+</article>
+{% if user and user.id == project.owner_id %}<aside class="side-panel"><h2>{{ t.requests }}</h2>{% if requests %}{% for r in requests %}<div class="request"><strong>{{ r.name }}</strong><p>{{ r.message }}</p><span class="muted">{{ r.status }}</span>{% if r.status=='pending' %}<div class="actions"><form method="post" action="/requests/{{ r.id }}/accept"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn tiny primary">{{ t.accept }}</button></form><form method="post" action="/requests/{{ r.id }}/decline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn tiny secondary">{{ t.decline }}</button></form></div>{% endif %}</div>{% endfor %}{% else %}<p class="muted">No requests yet.</p>{% endif %}</aside>{% endif %}</div>{% endblock %}

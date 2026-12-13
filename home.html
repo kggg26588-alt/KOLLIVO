@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="hero">
+  <div class="eyebrow">A GLOBAL COLLABORATION NETWORK</div>
+  <h1>{{ t.hero }}</h1><p>{{ t.hero_sub }}</p>
+  <div class="actions"><a class="btn primary" href="/projects">{{ t.browse }}</a><a class="btn secondary" href="/projects/new">{{ t.start }}</a></div>
+  <div class="hero-note">Ideas become projects. Projects bring people together.</div>
+</section>
+<section class="section-head"><div><div class="eyebrow">THE COMMUNITY</div><h2>{{ t.latest }}</h2></div><a href="/projects" class="text-link">{{ t.browse }} →</a></section>
+{% if projects %}<div class="project-grid">{% for p in projects %}<article class="project-card">
+  <div class="card-top"><span class="pill">{{ p.category|replace('_',' ')|title }}</span><span class="muted">{{ p.collaboration_type }}</span></div>
+  <h3><a href="/projects/{{ p.id }}">{{ p.title }}</a></h3><p>{{ p.description[:150] }}{% if p.description|length > 150 %}…{% endif %}</p>
+  <div class="card-foot"><span>{{ t.owner }} {{ p.owner_name }}</span><a href="/projects/{{ p.id }}">View →</a></div>
+</article>{% endfor %}</div>{% else %}<div class="empty">{{ t.no_projects }}</div>{% endif %}
+{% endblock %}
