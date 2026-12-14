@@ -13,6 +13,7 @@ jobs:
   test:
     runs-on: ubuntu-latest
     strategy:
+      fail-fast: false
       matrix:
         python-version: ["3.11", "3.12"]
     steps:
@@ -34,4 +35,5 @@ jobs:
           APP_ENV: test
           SECRET_KEY: ci-only-test-secret-key-not-for-production-123456
           DATABASE_PATH: ./data/ci-test.sqlite3
-        run: pytest -q
+          PYTHONPATH: .
+        run: python -m pytest -q
