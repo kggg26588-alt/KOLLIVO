@@ -3,6 +3,10 @@ import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 from dotenv import load_dotenv
+
+# Load .env before importing app.db, which reads DATABASE_PATH at module import.
+load_dotenv()
+
 from fastapi import FastAPI, Request, Form, HTTPException
 from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
@@ -13,7 +17,6 @@ from app.db import get_conn, init_db
 from app.security import hash_password, verify_password, csrf_token, check_csrf
 from app.i18n import TEXT, CATEGORIES
 
-load_dotenv()
 ENV = os.getenv("APP_ENV", "development").lower()
 SECRET = os.getenv("SECRET_KEY", "")
 if ENV == "production" and len(SECRET) < 32:
