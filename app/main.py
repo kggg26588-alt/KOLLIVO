@@ -1,4 +1,5 @@
 import os
+import sqlite3
 from contextlib import asynccontextmanager
 from pathlib import Path
 from dotenv import load_dotenv
@@ -120,7 +121,7 @@ def register(request: Request, name: str = Form(...), email: str = Form(...),
             cur = conn.execute("INSERT INTO users(name,email,password_hash) VALUES(?,?,?)",
                                (name, email, hash_password(password)))
             uid = cur.lastrowid
-    except Exception:
+    except sqlite3.IntegrityError:
         return render(request, "auth.html", {"mode": "register", "error": TEXT[lang(request)]["email_used"]}, 400)
     request.session.clear()
     request.session["user_id"] = uid
@@ -139,7 +140,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), c
     with get_conn() as conn:
         user = conn.execute("SELECT id,password_hash FROM users WHERE email=? COLLATE NOCASE",
                             (email.strip(),)).fetchone()
-    if not user or not verify_password(password, user["password_hash"]):
+    if not user or len(password) > 72 or not verify_password(password, user["password_hash"]):
         return render(request, "auth.html", {"mode": "login", "error": TEXT[lang(request)]["bad_login"]}, 400)
     request.session.clear()
     request.session["user_id"] = user["id"]
@@ -229,7 +230,8 @@ def join_project(request: Request, project_id: int, message: str = Form(""), csr
         try:
             conn.execute("INSERT INTO join_requests(project_id,user_id,message) VALUES(?,?,?)",
                          (project_id, user["id"], message.strip()[:1000]))
-        except Exception:
+        except sqlite3.IntegrityError:
+            # A duplicate join request is harmless; do not hide unrelated database errors.
             return RedirectResponse(f"/projects/{project_id}", status_code=303)
     return RedirectResponse(f"/projects/{project_id}", status_code=303)
 
