@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}{{ t.register if mode=='register' else t.login }} · KOLLIVO{% endblock %}
+{% block content %}<section class="form-wrap"><div class="eyebrow">YOUR NEXT COLLABORATION STARTS HERE</div>
+<h1>{{ t.register if mode=='register' else t.login }}</h1>
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+<form method="post" class="panel">
+<input type="hidden" name="csrf" value="{{ csrf }}">
+{% if mode=='register' %}<label>{{ t.name }}<input name="name" required maxlength="80" autocomplete="name"></label>{% endif %}
+<label>{{ t.email }}<input type="email" name="email" required autocomplete="email"></label>
+<label>{{ t.password }}<input type="password" name="password" required minlength="10" maxlength="72" autocomplete="{% if mode=='register' %}new-password{% else %}current-password{% endif %}"></label>
+<button class="btn primary full">{{ t.register if mode=='register' else t.login }}</button>
+</form><p class="form-foot">{% if mode=='register' %}{{ t.already }} <a href="/login">{{ t.login }}</a>{% else %}{{ t.need }} <a href="/register">{{ t.register }}</a>{% endif %}</p>
+</section>{% endblock %}

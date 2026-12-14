@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="{{ lang }}" dir="{{ dir }}">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="KOLLIVO — Connect. Build. Achieve.">
+  <title>{% block title %}KOLLIVO{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <a class="brand" href="/">KOLLIVO<span>.</span></a>
+  <nav>
+    <a href="/projects">{{ t.projects }}</a><a href="/people">{{ t.people }}</a>
+    {% if user %}<a href="/profile">{{ t.profile }}</a><a href="/projects/new" class="nav-cta">{{ t.start }}</a>
+    <form action="/logout" method="post" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="link-btn">{{ t.logout }}</button></form>
+    {% else %}<a href="/login">{{ t.login }}</a><a href="/register" class="nav-cta">{{ t.register }}</a>{% endif %}
+    <span class="lang"><a href="/language/en">EN</a> · <a href="/language/ar">ع</a></span>
+  </nav>
+</header>
+<main class="container">{% block content %}{% endblock %}</main>
+<footer><div><strong>KOLLIVO</strong> — {{ t.tagline }}</div><p>{{ t.safe_note }}</p><small>Early access MVP · © KOLLIVO</small></footer>
+</body></html>
