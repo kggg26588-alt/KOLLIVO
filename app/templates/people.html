@@ -1,0 +1,2 @@
+{% extends "base.html" %}{% block content %}<div class="page-head"><div class="eyebrow">PEOPLE MAKE THE PROJECT</div><h1>{{ t.people }}</h1><p>{{ t.people_intro }}</p></div>
+{% if people %}<div class="people-grid">{% for p in people %}<article class="person-card"><div class="avatar">{{ p.name[:1]|upper }}</div><h3>{{ p.name }}</h3><p>{{ p.bio or 'KOLLIVO community member' }}</p>{% if p.skills %}<div class="skills">{{ p.skills }}</div>{% endif %}</article>{% endfor %}</div>{% else %}<div class="empty">{{ t.no_people }}</div>{% endif %}{% endblock %}

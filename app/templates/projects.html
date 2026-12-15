@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div class="eyebrow">MAKE SOMETHING HAPPEN</div><h1>{{ t.projects }}</h1><p>Find a project where your skills can make a difference.</p></div>
+<form class="searchbar" method="get"><input name="q" value="{{ q }}" placeholder="{{ t.search }}..."><button class="btn primary">{{ t.search }}</button></form>
+{% if projects %}<div class="project-grid">{% for p in projects %}<article class="project-card"><div class="card-top"><span class="pill">{{ p.category|title }}</span><span class="muted">{{ p.collaboration_type }}</span></div><h3><a href="/projects/{{ p.id }}">{{ p.title }}</a></h3><p>{{ p.description[:180] }}{% if p.description|length > 180 %}…{% endif %}</p><div class="card-foot"><span>{{ t.owner }} {{ p.owner_name }}</span><a href="/projects/{{ p.id }}">View →</a></div></article>{% endfor %}</div>{% else %}<div class="empty">{{ t.no_projects }}</div>{% endif %}
+{% endblock %}

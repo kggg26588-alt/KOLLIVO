@@ -1,0 +1,9 @@
+{% extends "base.html" %}{% block content %}<section class="form-wrap wide"><div class="eyebrow">SHARE YOUR VISION</div><h1>{{ t.create_title }}</h1>
+{% if error %}<div class="alert">{{ error }}</div>{% endif %}
+<form method="post" class="panel"><input type="hidden" name="csrf" value="{{ csrf }}">
+<label>{{ t.title }}<input name="title" required maxlength="120"></label>
+<label>{{ t.description }}<textarea name="description" rows="7" minlength="20" maxlength="4000" required></textarea></label>
+<label>{{ t.category }}<select name="category" required>{% for value,key in categories %}<option value="{{ value }}">{{ t[key] }}</option>{% endfor %}</select></label>
+<label>{{ t.type }}<select name="collaboration_type"><option value="open">{{ t.open }}</option><option value="paid">{{ t.paid }}</option></select></label>
+<label>{{ t.budget }}<input name="budget" maxlength="100" placeholder="e.g. $500–$1,000"></label>
+<button class="btn primary full">{{ t.publish }}</button></form></section>{% endblock %}

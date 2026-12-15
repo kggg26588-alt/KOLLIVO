@@ -1,0 +1,39 @@
+name: KOLLIVO tests
+
+on:
+  push:
+    branches: [main, kollivo-structure-fix]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pytest
+      - name: Compile application
+        run: python -m compileall -q app tests
+      - name: Run tests
+        env:
+          APP_ENV: test
+          SECRET_KEY: ci-only-test-secret-key-not-for-production-123456
+          DATABASE_PATH: ./data/ci-test.sqlite3
+          PYTHONPATH: .
+        run: python -m pytest -q
