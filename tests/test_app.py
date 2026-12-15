@@ -113,3 +113,11 @@ def test_login_failure_language_and_safe_redirect(client):
     local = client.get("/language/en", headers={"referer": "http://testserver/projects?q=design"})
     assert local.headers["location"] == "/projects?q=design"
     assert 'dir="ltr"' in client.get("/").text
+
+
+def test_database_connections_are_closed_after_use(tmp_path, monkeypatch):
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "connection.sqlite3")
+    with db.get_conn() as connection:
+        connection.execute("CREATE TABLE connection_check (id INTEGER PRIMARY KEY)")
+    with pytest.raises(Exception):
+        connection.execute("SELECT 1")
