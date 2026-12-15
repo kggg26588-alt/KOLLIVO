@@ -1,5 +1,8 @@
 import os
 import sqlite3
+import hashlib
+import hmac
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from dotenv import load_dotenv
@@ -52,6 +55,25 @@ app.add_middleware(SecurityHeaders)
 BASE = Path(__file__).resolve().parent
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 templates = Jinja2Templates(directory=BASE / "templates")
+
+
+def check_auth_rate_limit(request: Request, action: str, limit: int = 10, window_seconds: int = 900):
+    """Apply a persistent per-IP limit to authentication endpoints."""
+    host = request.client.host if request.client else "unknown"
+    ip_hash = hmac.new(SECRET.encode("utf-8"), host.encode("utf-8"), hashlib.sha256).hexdigest()
+    now = int(time.time())
+    with get_conn() as conn:
+        conn.execute("DELETE FROM auth_attempts WHERE attempted_at < ?", (now - window_seconds,))
+        count = conn.execute(
+            "SELECT COUNT(*) FROM auth_attempts WHERE ip_hash=? AND action=? AND attempted_at>=?",
+            (ip_hash, action, now - window_seconds),
+        ).fetchone()[0]
+        if count >= limit:
+            raise HTTPException(status_code=429, detail="Too many attempts. Please try again later.")
+        conn.execute(
+            "INSERT INTO auth_attempts(ip_hash,action,attempted_at) VALUES(?,?,?)",
+            (ip_hash, action, now),
+        )
 
 
 def current_user(request):
@@ -116,6 +138,7 @@ def register_page(request: Request):
 def register(request: Request, name: str = Form(...), email: str = Form(...),
              password: str = Form(...), csrf: str = Form(...)):
     check_csrf(request, csrf)
+    check_auth_rate_limit(request, "register", limit=5)
     name, email = name.strip()[:80], email.strip().lower()[:254]
     if not name or "@" not in email or len(password) < 10 or len(password) > 72:
         return render(request, "auth.html", {"mode": "register", "error": TEXT[lang(request)]["required"]}, 400)
@@ -140,6 +163,7 @@ def login_page(request: Request):
 @app.post("/login")
 def login(request: Request, email: str = Form(...), password: str = Form(...), csrf: str = Form(...)):
     check_csrf(request, csrf)
+    check_auth_rate_limit(request, "login")
     with get_conn() as conn:
         user = conn.execute("SELECT id,password_hash FROM users WHERE email=? COLLATE NOCASE",
                             (email.strip(),)).fetchone()

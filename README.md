@@ -11,12 +11,13 @@ Built with FastAPI, SQLite, Jinja2, and vanilla CSS/JavaScript.
 - Basic profile page
 - English/Arabic UI toggle with RTL support
 - CSRF protection for form submissions
+- Persistent per-IP throttling for login and registration attempts
 - Basic security headers and production secret checks
 
 ## Important limitations
 This is a development-ready MVP foundation, not a production-certified service.
 Before public launch, add HTTPS deployment, email verification, password reset,
-rate limiting, spam/report moderation, backups, privacy/legal documents, monitoring,
+distributed rate limiting, spam/report moderation, backups, privacy/legal documents, monitoring,
 and a security review. It does not process payments and does not include AI matching.
 
 ## Run locally
