@@ -137,3 +137,35 @@ def test_login_rate_limit_is_enforced(client):
         "csrf": csrf(client, "/login"),
     })
     assert blocked.status_code == 429
+
+
+def test_postgres_adapter_translates_qmark_placeholders():
+    class FakeConnection:
+        def __init__(self):
+            self.call = None
+
+        def execute(self, sql, params):
+            self.call = (sql, params)
+            return "cursor"
+
+    raw = FakeConnection()
+    adapter = db.ConnectionAdapter(raw, postgres=True)
+    params = ("alice@example.com", 7)
+    assert adapter.execute("SELECT * FROM users WHERE email=? AND id=?", params) == "cursor"
+    assert raw.call == ("SELECT * FROM users WHERE email=%s AND id=%s", params)
+
+
+def test_sqlite_adapter_preserves_qmark_placeholders():
+    class FakeConnection:
+        def __init__(self):
+            self.call = None
+
+        def execute(self, sql, params):
+            self.call = (sql, params)
+            return "cursor"
+
+    raw = FakeConnection()
+    adapter = db.ConnectionAdapter(raw)
+    params = ("alice@example.com",)
+    adapter.execute("SELECT * FROM users WHERE email=?", params)
+    assert raw.call == ("SELECT * FROM users WHERE email=?", params)

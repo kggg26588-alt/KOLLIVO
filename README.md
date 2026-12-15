@@ -1,7 +1,7 @@
 # KOLLIVO MVP v1
 
 A bilingual (English/Arabic) early MVP for a global project-collaboration platform.
-Built with FastAPI, SQLite, Jinja2, and vanilla CSS/JavaScript.
+Built with FastAPI, SQLite for local development, PostgreSQL for deployment, Jinja2, and vanilla CSS/JavaScript.
 
 ## Included
 - Registration and login with password hashing
@@ -41,6 +41,9 @@ Open http://127.0.0.1:8000
 - `APP_ENV`: set to `production` for production checks.
 
 ## Deployment notes
-Use a persistent disk/volume for SQLite. Do not deploy SQLite on an ephemeral
-filesystem. For a larger production deployment, migrate to PostgreSQL and use
-managed secrets, backups, HTTPS, and a proper email provider.
+Set `DATABASE_URL` to a PostgreSQL connection URL to use PostgreSQL. When it is
+not set, the app uses SQLite at `DATABASE_PATH`. For hosted deployments, use a
+managed PostgreSQL database rather than SQLite on an ephemeral filesystem.
+Keep database URLs and `SECRET_KEY` in the host's secret environment settings;
+never commit them to Git. Configure backups, HTTPS, email verification, monitoring,
+and a security review before opening registration to a broad public audience.
