@@ -121,3 +121,19 @@ def test_database_connections_are_closed_after_use(tmp_path, monkeypatch):
         connection.execute("CREATE TABLE connection_check (id INTEGER PRIMARY KEY)")
     with pytest.raises(Exception):
         connection.execute("SELECT 1")
+
+
+def test_login_rate_limit_is_enforced(client):
+    for _ in range(10):
+        response = client.post("/login", data={
+            "email": "missing@example.com",
+            "password": "incorrect-password",
+            "csrf": csrf(client, "/login"),
+        })
+        assert response.status_code == 400
+    blocked = client.post("/login", data={
+        "email": "missing@example.com",
+        "password": "incorrect-password",
+        "csrf": csrf(client, "/login"),
+    })
+    assert blocked.status_code == 429
