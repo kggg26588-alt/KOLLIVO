@@ -1,5 +1,4 @@
 import os
-import sqlite3
 import hashlib
 import hmac
 import time
@@ -16,7 +15,7 @@ from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from starlette.middleware.sessions import SessionMiddleware
 from starlette.middleware.base import BaseHTTPMiddleware
-from app.db import get_conn, init_db
+from app.db import get_conn, init_db, INTEGRITY_ERRORS, INTEGRITY_ERRORS
 from app.security import hash_password, verify_password, csrf_token, check_csrf
 from app.i18n import TEXT, CATEGORIES
 
@@ -144,10 +143,10 @@ def register(request: Request, name: str = Form(...), email: str = Form(...),
         return render(request, "auth.html", {"mode": "register", "error": TEXT[lang(request)]["required"]}, 400)
     try:
         with get_conn() as conn:
-            cur = conn.execute("INSERT INTO users(name,email,password_hash) VALUES(?,?,?)",
+            cur = conn.execute("INSERT INTO users(name,email,password_hash) VALUES(?,?,?) RETURNING id",
                                (name, email, hash_password(password)))
-            uid = cur.lastrowid
-    except sqlite3.IntegrityError:
+            uid = cur.fetchone()["id"]
+    except INTEGRITY_ERRORS:
         return render(request, "auth.html", {"mode": "register", "error": TEXT[lang(request)]["email_used"]}, 400)
     request.session.clear()
     request.session["user_id"] = uid
@@ -165,7 +164,7 @@ def login(request: Request, email: str = Form(...), password: str = Form(...), c
     check_csrf(request, csrf)
     check_auth_rate_limit(request, "login")
     with get_conn() as conn:
-        user = conn.execute("SELECT id,password_hash FROM users WHERE email=? COLLATE NOCASE",
+        user = conn.execute("SELECT id,password_hash FROM users WHERE LOWER(email)=LOWER(?)",
                             (email.strip(),)).fetchone()
     if not user or len(password) > 72 or not verify_password(password, user["password_hash"]):
         return render(request, "auth.html", {"mode": "login", "error": TEXT[lang(request)]["bad_login"]}, 400)
@@ -257,7 +256,7 @@ def join_project(request: Request, project_id: int, message: str = Form(""), csr
         try:
             conn.execute("INSERT INTO join_requests(project_id,user_id,message) VALUES(?,?,?)",
                          (project_id, user["id"], message.strip()[:1000]))
-        except sqlite3.IntegrityError:
+        except INTEGRITY_ERRORS:
             # A duplicate join request is harmless; do not hide unrelated database errors.
             return RedirectResponse(f"/projects/{project_id}", status_code=303)
     return RedirectResponse(f"/projects/{project_id}", status_code=303)
