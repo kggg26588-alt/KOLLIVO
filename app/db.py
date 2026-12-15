@@ -58,4 +58,11 @@ def init_db():
         );
         CREATE INDEX IF NOT EXISTS idx_projects_created ON projects(created_at DESC);
         CREATE INDEX IF NOT EXISTS idx_requests_project ON join_requests(project_id);
+        CREATE TABLE IF NOT EXISTS auth_attempts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            ip_hash TEXT NOT NULL,
+            action TEXT NOT NULL,
+            attempted_at INTEGER NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_auth_attempts_lookup ON auth_attempts(ip_hash, action, attempted_at);
         """)
