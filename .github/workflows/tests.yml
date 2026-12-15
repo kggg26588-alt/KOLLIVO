@@ -2,7 +2,7 @@ name: KOLLIVO tests
 
 on:
   push:
-    branches: [main, kollivo-structure-fix]
+    branches: [main, kollivo-hardening]
   pull_request:
     branches: [main]
 
