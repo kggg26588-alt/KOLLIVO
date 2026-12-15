@@ -1,13 +1,10 @@
 """Database access for SQLite development and PostgreSQL deployments."""
 import os
-import re
 import sqlite3
 from contextlib import contextmanager
 from pathlib import Path
 
 DB_PATH = Path(os.getenv("DATABASE_PATH", "./data/kollivo.db"))
-_PLACEHOLDER = re.compile(r"\\?")
-
 
 class ConnectionAdapter:
     """Keep the app's qmark SQL compatible with psycopg's %s placeholders."""
